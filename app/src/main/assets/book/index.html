@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>记账APP</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 页面内容区域 -->
+        <div class="page-content">
+            <!-- 明细页面 -->
+            <div id="detailPage" class="page active">
+                <div class="page-header">
+                    <h1>明细</h1>
+                </div>
+                
+                <!-- 月份选择和统计 -->
+                <div class="date-stats-section">
+                    <div class="month-stats-row">
+                        <div class="month-display-wrapper">
+                            <div class="month-display" id="monthDisplay">
+                                <div class="year-text" id="yearText">2025年</div>
+                                <div class="month-text" id="monthText">10月 <span class="arrow-down">▼</span></div>
+                            </div>
+                        </div>
+                        
+                        <div class="month-stats-inline">
+                            <div class="stat-item-inline income">
+                                <div class="stat-label-inline">收入</div>
+                                <div class="stat-value-inline" id="monthIncome">¥0.00</div>
+                            </div>
+                            <div class="stat-item-inline expense">
+                                <div class="stat-label-inline">支出</div>
+                                <div class="stat-value-inline" id="monthExpense">¥0.00</div>
+                            </div>
+                            <div class="stat-item-inline balance">
+                                <div class="stat-label-inline">盈余</div>
+                                <div class="stat-value-inline" id="monthBalance">¥0.00</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 当日明细列表 -->
+                <div class="detail-list-section">
+                    <div id="detailList" class="detail-list">
+                        <!-- 明细记录会动态添加 -->
+                    </div>
+                    <div id="detailEmpty" class="empty-state">
+                        <p>📝 该月暂无记账记录</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 记账页面 -->
+            <div id="addPage" class="page">
+                <div class="page-header">
+                    <h1>记一笔</h1>
+                </div>
+                
+                <!-- 类型切换 -->
+                <div class="type-switch">
+                    <button class="type-btn active" data-type="expense">
+                        支出
+                        <div class="type-indicator"></div>
+                    </button>
+                    <button class="type-btn" data-type="income">
+                        收入
+                        <div class="type-indicator"></div>
+                    </button>
+                </div>
+                
+                <div class="add-page-content">
+                    <!-- 分类选择 -->
+                    <div class="category-section">
+                        <div id="categoryGrid" class="category-grid">
+                            <!-- 分类按钮会动态生成 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 预算页面 -->
+            <div id="budgetPage" class="page">
+                <div class="page-header">
+                    <h1>预算</h1>
+                </div>
+                <div class="budget-page-content">
+                    <!-- 1. 当月账单 -->
+                    <div class="budget-bill-section">
+                        <div class="bill-item">
+                            <div class="bill-label">收入</div>
+                            <div class="bill-value income" id="budgetIncome">¥0.00</div>
+                        </div>
+                        <div class="bill-item">
+                            <div class="bill-label">支出</div>
+                            <div class="bill-value expense" id="budgetExpense">¥0.00</div>
+                        </div>
+                        <div class="bill-item">
+                            <div class="bill-label">结余</div>
+                            <div class="bill-value balance" id="budgetBalance">¥0.00</div>
+                        </div>
+                    </div>
+                    
+                    <!-- 2. 预算管理 -->
+                    <div class="budget-management">
+                        <div class="budget-header">
+                            <span id="budgetMonthText"></span>
+                            <button class="edit-budget-btn" id="editBudgetBtn">✏️</button>
+                        </div>
+                        
+                        <div class="budget-display">
+                            <!-- 左边：饼状图 -->
+                            <div class="budget-chart">
+                                <canvas id="budgetPieChart" width="150" height="150"></canvas>
+                            </div>
+                            
+                            <!-- 右边：预算信息 -->
+                            <div class="budget-info">
+                                <div class="budget-info-item">
+                                    <span class="info-label">剩余预算</span>
+                                    <span class="info-value remaining" id="budgetRemaining">¥0.00</span>
+                                </div>
+                                <div class="budget-info-item">
+                                    <span class="info-label">本月预算</span>
+                                    <span class="info-value total" id="budgetTotal">¥0.00</span>
+                                </div>
+                                <div class="budget-info-item">
+                                    <span class="info-label">本月支出</span>
+                                    <span class="info-value spent" id="budgetSpent">¥0.00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 月固定支出管理 -->
+                    <div class="fixed-expense-section">
+                        <div class="section-header">
+                            <h3 id="fixedExpenseTitle">月固定支出</h3>
+                            <button class="add-fixed-btn" id="addFixedExpense">+ 添加</button>
+                        </div>
+                        <div class="fixed-expense-list" id="fixedExpenseList">
+                            <!-- 固定支出列表会动态生成 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 我的页面 -->
+            <div id="mePage" class="page">
+                <div class="page-header">
+                    <h1>我的</h1>
+                </div>
+                <div class="me-page-content">
+                    <!-- 设置列表 -->
+                    <div class="settings-list">
+                        <div class="setting-item" id="languageSetting">
+                            <div class="setting-icon">🌍</div>
+                            <div class="setting-label">切换语言</div>
+                            <div class="setting-value" id="currentLangName">简体中文</div>
+                            <div class="setting-arrow">›</div>
+                        </div>
+                        
+                        <div class="setting-item" id="notificationSetting">
+                            <div class="setting-icon">⏰</div>
+                            <div class="setting-label">定时通知</div>
+                            <div class="setting-value" id="notificationTime">未设置</div>
+                            <div class="setting-arrow">›</div>
+                        </div>
+                        
+                        <div class="setting-item" id="vibrationSetting">
+                            <div class="setting-icon">📳</div>
+                            <div class="setting-label">震动开关</div>
+                            <label class="switch">
+                                <input type="checkbox" id="vibrationToggle">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="setting-item" id="inviteFriend">
+                            <div class="setting-icon">👥</div>
+                            <div class="setting-label">邀请好友</div>
+                            <div class="setting-arrow">›</div>
+                        </div>
+                        
+                        <div class="setting-item" id="rateApp">
+                            <div class="setting-icon">⭐</div>
+                            <div class="setting-label">给个好评</div>
+                            <div class="setting-arrow">›</div>
+                        </div>
+                        
+                        <div class="setting-item" id="exportDataBtn">
+                            <div class="setting-icon">📤</div>
+                            <div class="setting-label">导出数据</div>
+                            <div class="setting-arrow">›</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 图表页面 -->
+            <div id="chartPage" class="page">
+                <div class="chart-page-content">
+                    <!-- 1. 支出/收入切换 -->
+                    <div class="chart-type-selector">
+                        <div class="chart-type-display" id="chartTypeDisplay">
+                            <span id="chartTypeText">支出</span>
+                            <span class="arrow-down">▼</span>
+                        </div>
+                    </div>
+                    
+                    <!-- 2. 时间区间选择 -->
+                    <div class="time-range-tabs">
+                        <div class="time-tabs-wrapper">
+                            <button class="time-tab active" data-range="week">周</button>
+                            <button class="time-tab" data-range="month">月</button>
+                            <button class="time-tab" data-range="year">年</button>
+                        </div>
+                        
+                        <!-- 类型选择下拉框 -->
+                        <div class="type-dropdown" id="typeDropdown">
+                            <div class="type-option active" data-type="expense">
+                                <span class="type-icon">📉</span>
+                                <span class="type-text">支出</span>
+                                <span class="type-check">✓</span>
+                            </div>
+                            <div class="type-option" data-type="income">
+                                <span class="type-icon">📈</span>
+                                <span class="type-text">收入</span>
+                                <span class="type-check">✓</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 3. 折线图区域 -->
+                    <div class="chart-container">
+                        <div class="chart-stats-header">
+                            <div class="chart-stat-item">
+                                <span class="stat-label">总计</span>
+                                <span class="stat-value" id="chartTotal">¥0.00</span>
+                            </div>
+                            <div class="chart-stat-item">
+                                <span class="stat-label">平均</span>
+                                <span class="stat-value" id="chartAverage">¥0.00</span>
+                            </div>
+                        </div>
+                        <canvas id="chartCanvas" class="chart-canvas"></canvas>
+                    </div>
+                    
+                    <!-- 4. 支出排行榜 -->
+                    <div class="ranking-section">
+                        <div class="ranking-header">
+                            <h3 class="ranking-title" id="rankingTitle">支出排行榜</h3>
+                            <div class="ranking-view-toggle">
+                                <button class="view-toggle-btn active" data-view="pie" id="viewPieBtn">
+                                    <span>📊</span>
+                                </button>
+                                <button class="view-toggle-btn" data-view="list" id="viewListBtn">
+                                    <span>📋</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="ranking-content">
+                            <!-- 饼状图视图 -->
+                            <div class="ranking-pie-view active" id="rankingPieView">
+                                <canvas id="rankingPieChart" width="500" height="400"></canvas>
+                            </div>
+                            <!-- 排行榜列表视图 -->
+                            <div class="ranking-list-view" id="rankingListView">
+                                <div id="rankingList" class="ranking-list">
+                                    <!-- 排行榜会动态生成 -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部Tabbar -->
+        <div class="tabbar">
+            <div class="tab-item active" data-page="detailPage" data-icon="detail">
+                <img src="./img/detail-select.png" alt="明细" class="tab-icon-img">
+                <div class="tab-label">明细</div>
+            </div>
+            <div class="tab-item" data-page="chartPage" data-icon="chart">
+                <img src="./img/chart.png" alt="图表" class="tab-icon-img">
+                <div class="tab-label">图表</div>
+            </div>
+            <div class="tab-item add-tab" data-page="addPage">
+                <div class="tab-icon-large">➕</div>
+            </div>
+            <div class="tab-item" data-page="budgetPage" data-icon="budget">
+                <img src="./img/budget.png" alt="预算" class="tab-icon-img">
+                <div class="tab-label">预算</div>
+            </div>
+            <div class="tab-item" data-page="mePage" data-icon="me">
+                <img src="./img/me.png" alt="我的" class="tab-icon-img">
+                <div class="tab-label">我的</div>
+            </div>
+        </div>
+
+        <!-- 月份选择器弹窗 -->
+        <div id="monthPickerOverlay" class="month-picker-overlay">
+            <div class="month-picker-modal">
+                <div class="month-picker-header">
+                    <button class="picker-btn picker-cancel" id="pickerCancel">取消</button>
+                    <div class="picker-title">选择月份</div>
+                    <button class="picker-btn picker-confirm" id="pickerConfirm">确定</button>
+                </div>
+                <div class="month-picker-body">
+                    <div class="picker-column" id="yearColumn">
+                        <div class="picker-options"></div>
+                    </div>
+                    <div class="picker-column" id="monthColumn">
+                        <div class="picker-options"></div>
+                    </div>
+                    <div class="picker-highlight"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 计算器键盘弹窗 -->
+        <div id="calculatorOverlay" class="calculator-overlay">
+            <div class="calculator-modal">
+                <!-- 计算总额显示 -->
+                <div class="calculator-display">
+                    <div class="display-amount" id="calcDisplay">0</div>
+                </div>
+                
+                <!-- 备注输入框 -->
+                <div class="calculator-note">
+                    <input type="text" id="calcNote" placeholder="添加备注（可选）" class="note-input">
+                </div>
+                
+                <!-- 计算器键盘 -->
+                <div class="calculator-keyboard">
+                    <button class="calc-btn" data-value="7">7</button>
+                    <button class="calc-btn" data-value="8">8</button>
+                    <button class="calc-btn" data-value="9">9</button>
+                    <button class="calc-btn calc-date" id="calcDate">日期</button>
+                    
+                    <button class="calc-btn" data-value="4">4</button>
+                    <button class="calc-btn" data-value="5">5</button>
+                    <button class="calc-btn" data-value="6">6</button>
+                    <button class="calc-btn calc-operator" data-value="+">+</button>
+                    
+                    <button class="calc-btn" data-value="1">1</button>
+                    <button class="calc-btn" data-value="2">2</button>
+                    <button class="calc-btn" data-value="3">3</button>
+                    <button class="calc-btn calc-operator" data-value="-">-</button>
+                    
+                    <button class="calc-btn" data-value=".">.</button>
+                    <button class="calc-btn" data-value="0">0</button>
+                    <button class="calc-btn calc-delete" id="calcDelete">删除</button>
+                    <button class="calc-btn calc-equal" id="calcEqual">完成</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 日期选择器弹窗 -->
+        <div id="datePickerOverlay" class="date-picker-overlay">
+            <div class="date-picker-modal">
+                <div class="date-picker-header">
+                    <button class="picker-btn picker-cancel" id="dateCancel">取消</button>
+                    <div class="picker-title">选择日期</div>
+                    <button class="picker-btn picker-confirm" id="dateConfirm">确定</button>
+                </div>
+                <div class="date-picker-body">
+                    <div class="picker-column" id="dateYearColumn">
+                        <div class="picker-options"></div>
+                    </div>
+                    <div class="picker-column" id="dateMonthColumn">
+                        <div class="picker-options"></div>
+                    </div>
+                    <div class="picker-column" id="dateDayColumn">
+                        <div class="picker-options"></div>
+                    </div>
+                    <div class="picker-highlight"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 添加分类弹窗 -->
+        <div id="addCategoryOverlay" class="add-category-overlay">
+            <div class="add-category-modal">
+                <div class="add-category-header">
+                    <h3>添加分类</h3>
+                    <button class="close-btn" id="closeCategoryModal">✕</button>
+                </div>
+                <div class="add-category-body">
+                    <div class="input-group">
+                        <label>分类名称</label>
+                        <input type="text" id="categoryNameInput" placeholder="请输入分类名称" maxlength="10">
+                    </div>
+                    <div class="input-group">
+                        <label>选择图标</label>
+                        <div class="emoji-grid" id="emojiGrid">
+                            <!-- 图标会动态生成 -->
+                        </div>
+                    </div>
+                </div>
+                <button class="add-category-btn" id="confirmAddCategory">确定添加</button>
+            </div>
+        </div>
+
+        <!-- 语言选择弹窗 -->
+        <div id="languageOverlay" class="language-overlay">
+            <div class="language-modal">
+                <div class="language-header">
+                    <h3>选择语言</h3>
+                    <button class="close-btn" id="closeLangModal">✕</button>
+                </div>
+                <div class="language-list" id="languageList">
+                    <!-- 语言选项会动态生成 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 编辑预算弹窗 -->
+        <div id="budgetEditOverlay" class="budget-edit-overlay">
+            <div class="budget-edit-modal">
+                <div class="budget-edit-header">
+                    <h3>设置预算</h3>
+                    <button class="close-btn" id="closeBudgetEdit">✕</button>
+                </div>
+                <div class="budget-edit-body">
+                    <div class="input-group">
+                        <label id="budgetAmountLabel">月度预算</label>
+                        <input type="number" id="budgetAmountInput" placeholder="请输入预算金额" step="0.01" min="0">
+                    </div>
+                </div>
+                <button class="add-category-btn" id="confirmBudget">确定</button>
+            </div>
+        </div>
+
+        <!-- 添加/编辑固定支出弹窗 -->
+        <div id="fixedExpenseOverlay" class="fixed-expense-overlay">
+            <div class="fixed-expense-modal">
+                <div class="fixed-expense-header">
+                    <h3 id="fixedExpenseModalTitle">添加固定支出</h3>
+                    <button class="close-btn" id="closeFixedExpense">✕</button>
+                </div>
+                <div class="fixed-expense-body">
+                    <div class="input-group">
+                        <label id="fixedExpenseNameLabel">支出名称</label>
+                        <input type="text" id="fixedExpenseName" placeholder="如：房租、水电费" maxlength="20">
+                    </div>
+                    <div class="input-group">
+                        <label id="fixedExpenseAmountLabel">每月金额</label>
+                        <input type="number" id="fixedExpenseAmount" placeholder="请输入金额" step="0.01" min="0">
+                    </div>
+                </div>
+                <button class="add-category-btn" id="confirmFixedExpense">确定</button>
+            </div>
+        </div>
+
+        <!-- 图表详情弹窗 -->
+        <div id="chartDetailOverlay" class="chart-detail-overlay">
+            <div class="chart-detail-modal">
+                <div class="chart-detail-header">
+                    <h3 id="chartDetailTitle">2025-10-15 详情</h3>
+                    <button class="close-btn" id="closeChartDetail">✕</button>
+                </div>
+                <div class="chart-detail-body">
+                    <div class="chart-detail-summary">
+                        <div class="summary-item">
+                            <span class="summary-label">总计</span>
+                            <span class="summary-value" id="chartDetailTotal">¥0.00</span>
+                        </div>
+                    </div>
+                    <div class="chart-detail-list" id="chartDetailList">
+                        <!-- 详情列表会动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 用户引导遮罩 -->
+        <div id="guideOverlay" class="guide-overlay">
+            <div class="guide-highlight"></div>
+            <div class="guide-tooltip">
+                <div class="guide-content">
+                    <h3 id="guideTitle">引导标题</h3>
+                    <p id="guideText">引导内容</p>
+                </div>
+                <div class="guide-footer">
+                    <button class="guide-skip" id="guideSkip">跳过</button>
+                    <div class="guide-dots" id="guideDots"></div>
+                    <button class="guide-next" id="guideNext">下一步</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 隐私声明弹窗 -->
+        <div id="privacyOverlay" class="privacy-overlay">
+            <div class="privacy-modal">
+                <div class="privacy-icon">🔒</div>
+                <h2 id="privacyTitle">隐私声明</h2>
+                <div class="privacy-content">
+                    <p id="privacyText">隐私声明内容</p>
+                </div>
+                <button class="privacy-confirm-btn" id="privacyConfirm">我知道了</button>
+            </div>
+        </div>
+
+        <!-- 时间选择器弹窗 -->
+        <div id="timePickerOverlay" class="time-picker-overlay">
+            <div class="time-picker-modal">
+                <div class="time-picker-header">
+                    <button class="picker-btn picker-cancel" id="timePickerCancel">取消</button>
+                    <div class="picker-title">选择时间</div>
+                    <button class="picker-btn picker-confirm" id="timePickerConfirm">确定</button>
+                </div>
+                <div class="time-picker-body">
+                    <div class="picker-column" id="hourColumn">
+                        <div class="picker-options"></div>
+                    </div>
+                    <div class="picker-separator">:</div>
+                    <div class="picker-column" id="minuteColumn">
+                        <div class="picker-options"></div>
+                    </div>
+                    <div class="picker-highlight"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="lang.js"></script>
+    <script src="i18n-helper.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
+
